@@ -70,6 +70,14 @@
       // 将 md 转为 html
       bodyEl.innerHTML = marked.parse(md);
 
+      /* ---------- 新增：给表格包裹滚动容器，防止撑破页面 ---------- */
+      bodyEl.querySelectorAll('table').forEach(function(table) {
+        var wrapper = document.createElement('div');
+        wrapper.className = 'table-responsive';
+        table.parentNode.insertBefore(wrapper, table);
+        wrapper.appendChild(table);
+      });
+
       /* ---------- 4. 代码高亮 ---------- */
       // 手动扫描所有 pre code 块，应用 highlight.js 高亮
       if (window.hljs) {
