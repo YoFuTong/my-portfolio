@@ -40,6 +40,21 @@
       var meta = document.querySelector('meta[name="description"]');
       if (meta) meta.setAttribute('content', entry.desc || '');
 
+      // 动态更新 canonical 和 OG 标签
+      var fullUrl = 'https://kc-liuyizhao.tech/works/detail.html?post=' + encodeURIComponent(postId);
+
+      var canonicalEl = document.getElementById('canonical-link');
+      if (canonicalEl) canonicalEl.setAttribute('href', fullUrl);
+
+      var ogUrlEl = document.getElementById('og-url');
+      if (ogUrlEl) ogUrlEl.setAttribute('content', fullUrl);
+
+      var ogTitleEl = document.getElementById('og-title');
+      if (ogTitleEl) ogTitleEl.setAttribute('content', entry.title + ' | 刘亿照');
+
+      var ogDescEl = document.getElementById('og-desc');
+      if (ogDescEl) ogDescEl.setAttribute('content', entry.desc || '');
+
       titleEl.textContent = entry.title;
       crumbTitle.textContent = entry.title;
       catEl.textContent = (CAT_NAMES[entry.category] || 'POST').toUpperCase() + ' · ' + postId.toUpperCase();
