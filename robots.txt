@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+# 不需要被搜索引擎抓取的目录
+Disallow: /.github/
+Disallow: /scripts/
+
+# 站点地图地址
+Sitemap: https://kc-liuyizhao.tech/sitemap.xml
