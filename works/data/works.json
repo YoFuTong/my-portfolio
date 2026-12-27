@@ -2,13 +2,13 @@
   "updated": "2026-12-27",
   "entries": [
     {
-      "id": "reverse-slider",
+      "id": "reverse-jy4",
       "category": "reverse",
       "title": "极验电商平台滑块验证码逆向",
       "desc": "登录滑块轨迹与加密参数分析，AST还原混淆逻辑，复现完整验证流程。",
       "tags": ["JS 逆向", "AST反混淆", "滑块验证","参数分析","轨迹复现"],
       "date":"2026-12-27",
-      "href": "detail.html?post=reverse-jy",
+      "href": "detail.html?post=reverse-jy4",
       "post": "posts/writeup_jy.md",
       "draft": false
     },
