@@ -1,15 +1,16 @@
 {
-  "updated": "2026-11-23",
+  "updated": "2026-12-27",
   "entries": [
     {
       "id": "reverse-slider",
       "category": "reverse",
-      "title": "某电商平台滑块验证码逆向",
-      "desc": "登录滑块轨迹与加密参数分析，还原混淆逻辑，复现完整验证流程。",
-      "tags": ["JS 逆向", "反混淆", "滑块验证"],
-      "href": "detail/reverse-slider.html",
-      "post": "",
-      "draft": true
+      "title": "极验电商平台滑块验证码逆向",
+      "desc": "登录滑块轨迹与加密参数分析，AST还原混淆逻辑，复现完整验证流程。",
+      "tags": ["JS 逆向", "AST反混淆", "滑块验证","参数分析","轨迹复现"],
+      "date":"2026-12-27",
+      "href": "detail.html?post=reverse-jy",
+      "post": "posts/writeup_jy.md",
+      "draft": false
     },
     {
       "id": "reverse-12306-login",
