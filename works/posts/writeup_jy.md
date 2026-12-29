@@ -662,7 +662,80 @@ print(pow_sign)
 
 从js里的`_ᖂᖗᖆᕹ = _ᖚᕵᕵᕵ["powDetail"],`和数据包里的`pow_detail`基本上可以确认datetime是由服务端下发，在上一个数据包里。
 
-### 2) 逆向td_sign
+注意了这里不仅`datetime`是服务端下发，`bits`实测也是，甚至整个`pow_detail`都是服务端下发，
+建议后续请求时`pow_detail`去`load`接口拿，不建议写死。
+
+### 2) 逆向userresponse
+
+全局搜索`userresponse`就可以找到
+
+```javascript
+var _ᖉᕴᖆᕹ = {
+        setLeft: _ᕾᕵᖆᕴ,
+        passtime: _ᖗᕹᖃᖘ,
+        userresponse: _ᕾᕵᖆᕴ / _ᖚᕵᕵᕵ["$_BJIB"] + 2
+      };
+```
+
+控制台运行`_ᖚᕵᕵᕵ["$_BJIB"]`得到`1.0059342064615884`
+
+所以`userresponse`=`setLeft`/`1.0059342064615884`+2
+
+### 3) 逆向键值对
+
+![](./asssts1/writeup_jy/writeup_jy-1798510982397.png)
+
+经过多次测试，`"2cHF": "TKcO"`是固定的，`"f3db": "73dbf3"`动态的需要
+逆向。
+
+![](./asssts1/writeup_jy/writeup_jy-1798508696838.png)
+
+这里这个`u`，存的就是键值对。
+
+```javascript
+var s = (0, _ᖉᕴᖆᕹ["getStringByIndexes"])(_ᕿᖘᖄᕸ["lot"], _ᕿᖘᖄᕸ["lotNumber"]),
+        o = (0, _ᖉᕴᖆᕹ["getStringByIndexes"])(_ᕿᖘᖄᕸ["lotRes"], _ᕿᖘᖄᕸ["lotNumber"]),
+        a = s["split"]("."),
+        u = {};
+```
+
+![](./asssts1/writeup_jy/writeup_jy-1798510849655.png)
+
+跳转进入` _ᖉᕴᖆᕹ["getStringByIndexes"]`里面
+
+```javascript
+_ᖆᖙᕾᕸ["getStringByIndexes"] = function _ᖂᕹᕴᖁ(_ᖆᖙᕾᕸ, _ᖚᕵᕶᖗ) {
+        return _ᖆᖙᕾᕸ["$_BIb"](function (_ᖂᕹᕴᖁ) {
+          return _ᖂᕹᕴᖁ["$_BIb"](function (_ᖂᕹᕴᖁ) {
+            var _ᖂᖗᖆᕹ = _ᖂᕹᕴᖁ["$_BJi"],
+              _ᖘᖀᖄᕷ = _ᖂᖗᖆᕹ[0],
+              _ᕵᖚᕺᕾ = 1 < _ᖂᖗᖆᕹ["length"] ? _ᖂᖗᖆᕹ[1] + 1 : _ᖂᖗᖆᕹ[0] + 1;
+            return _ᖚᕵᕶᖗ["slice"](_ᖘᖀᖄᕷ, _ᕵᖚᕺᕾ);
+          })["$_CAh"]("");
+        })["$_CAh"](".");
+```
+
+经过验证，发现`lot.$_BJi[0].$_BJi = [
+  { $_BJi: [26, 27] },
+  { $_BJi: [24, 25] }
+]`这个是不变的，`lotRes.$_BJi[0].$_BJi = [
+  { $_BJi: [22, 27] }
+]`这个也是不变的
+
+分析代码，根据控制台输出大致得出规则：把 $_BJi 里的数字当成闭区间下标，从 lotNumber 里切片；同一组内直接拼起来，不同组之间用 . 连接。
+
+```python
+def get_u(lot_number: str) -> dict:
+    # key: 先取 [26, 27] 闭区间，再取 [24, 25] 闭区间，顺序拼接
+    key = lot_number[26:28] + lot_number[24:26]
+
+    # value: 取 [22, 27] 闭区间
+    value = lot_number[22:28]
+
+    return {key: value}
+```
+
+### 4) 逆向td_sign
 
 全局搜索`td_sign`,找到之后打上断点。
 
@@ -678,7 +751,7 @@ print(pow_sign)
 td_sign = HMAC-SHA256(key = lot_number, message = n)
 ```
 
-### 3) 逆向td
+### 5) 逆向td
 
 ![](./asssts1/writeup_jy/writeup_jy-1798257217219.png)
 
@@ -766,7 +839,7 @@ ok现在整个链路完全闭环
 
 接下来就是伪造轨迹了。
 
-## 3 轨迹算法逆向
+## 4 轨迹算法逆向
 
 回到这里
 
@@ -1073,7 +1146,7 @@ DOM PointerEvent (down / move / up)
          └─ HMAC-SHA256(lot_number, td) -> td_sign
 ```
 
-## 4 python请求构造
+## 5 python请求构造
 
 下面是完整python脚本（Python 版本 ≥3.8)
 
@@ -1684,7 +1757,7 @@ def get_w(
     if passtime is None:
         passtime = track["e"] - track["s"]
     # 来自前端 js 逆向提取的换算系数
-    userresponse = set_left / 1.0059466666666665 + 2
+    userresponse = set_left / 1.0059342064615884 + 2
 
     dyn_key = lot_number[26:28] + lot_number[24:26]
     dyn_val = lot_number[22:28]
